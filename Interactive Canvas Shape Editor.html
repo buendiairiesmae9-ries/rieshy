@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Canvas Circles</title>
+    <link rel="stylesheet" href="style.css">
+<style>
+
+
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background-color: #e1b86b;
+}
+
+#profile-header {
+    background-color: #eaf789;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    
+    color: #131212;
+}
+
+.canvas-container {
+    text-align: center;
+    
+}
+
+canvas {
+    background-color: white;
+    border: 2px solid #131212;
+    display: block;
+    margin: 0 auto;
+    cursor: crosshair;
+}
+
+p {
+    color: #141010;
+    margin-top: 10px;
+}
+
+</style>
+</head>
+
+<body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Canvas Circles</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header id="profile-header">
+        <h1>STUDENT PROFILE</h1>
+        <p><strong>Complete Name:</strong> Iries Mae C. Buendia</p>
+        <p><strong>Sex:</strong> Female</p>
+        <p><strong>Address:</strong> Balaynan Goa, Camarines Sur</p>
+        <p><strong>Course, Year, and Section:</strong> BSIT 2D</p>
+        <p><strong>Name of School:</strong> Partido State University</p>
+        <p><strong>Semester and Academic Year:</strong> Semester, AY 2025-2026</p>
+        <p><strong>Subject Code and Title:</strong>PF2- Event Driven Programming</p>
+        <p><strong>Name of Subject Instructor:</strong> Arjay F. Abio</p>
+    </header>
+
+    <hr>
+
+    <div class="canvas-container">
+        <canvas id="mainCanvas" width="600" height="400"></canvas>
+        <p>Click to add circle | Click & Drag to move | Scroll to resize | Click to change the color | Delete key to remove</p>
+    </div>
+
+   
+<script>
+/*Ensure script runs after DOM is loaded */
+window.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    let circles = [];
+    let selectedCircle = null;
+    let isDragging = false;
+    let offsetX, offsetY;
+
+    /* Draw all circles */
+    const draw = function() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        circles.forEach(function(circle) {
+            ctx.beginPath();
+            ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+            ctx.fillStyle = (circle === selectedCircle) ? 'red' : 'blue';
+            ctx.fill();
+            ctx.closePath();
+        });
+    };
+
+    /* Check if mouse is inside a circle*/
+    const isMouseInCircle = function(x, y, circle) {
+        const dist = Math.sqrt(Math.pow(x - circle.x, 2) + Math.pow(y - circle.y, 2));
+        return dist < circle.radius;
+    };
+
+    /*MOUSE DOWN: Select or Add Circle */
+    canvas.addEventListener('mousedown', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        let clickedOnCircle = false;
+
+        /* Check if we clicked an existing circle (loop backwards for "top" circle) */
+        for (let i = circles.length - 1; i >= 0; i--) {
+            if (isMouseInCircle(mouseX, mouseY, circles[i])) {
+                selectedCircle = circles[i];
+                clickedOnCircle = true;
+                isDragging = true;
+                offsetX = mouseX - selectedCircle.x;
+                offsetY = mouseY - selectedCircle.y;
+                break;
+            }
+        }
+
+        /* If no circle clicked, add a new one */
+        if (!clickedOnCircle) {
+            selectedCircle = null; // Deselect
+            circles.push({
+                x: mouseX,
+                y: mouseY,
+                radius: 20
+            });
+        }
+
+        draw();
+    });
+
+    /* MOUSE MOVE: Drag circle */
+    canvas.addEventListener('mousemove', function(e) {
+        if (isDragging && selectedCircle) {
+            const rect = canvas.getBoundingClientRect();
+            selectedCircle.x = (e.clientX - rect.left) - offsetX;
+            selectedCircle.y = (e.clientY - rect.top) - offsetY;
+            draw();
+        }
+    });
+
+    /* MOUSE UP: Stop dragging */
+    window.addEventListener('mouseup', function() {
+        isDragging = false;
+    });
+
+    // WHEEL: Resize circle
+    canvas.addEventListener('wheel', function(e) {
+        if (selectedCircle) {
+            e.preventDefault(); // Prevent page scroll
+            const delta = e.deltaY > 0 ? -2 : 2;
+            selectedCircle.radius = Math.max(5, selectedCircle.radius + delta);
+            draw();
+        }
+    }, { passive: false });
+
+    /* KEYDOWN: Delete circle */
+    window.addEventListener('keydown', function(e) {
+        if (e.key === "Delete" && selectedCircle) {
+            circles = circles.filter(function(c) {
+                return c !== selectedCircle;
+            });
+            selectedCircle = null;
+            draw();
+        }
+    });
+});
+
+
+</script>
+
+</body>
+</html>
